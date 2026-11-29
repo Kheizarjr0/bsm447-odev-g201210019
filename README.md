@@ -1,1 +1,1 @@
-# Mobil-uygulama-devi
+Mobil uygulama ödevi
