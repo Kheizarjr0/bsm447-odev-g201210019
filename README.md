@@ -1,1 +1,1 @@
-Mobil uygulama ödevi
+Mobil uygulama ödevi hazırlık 
