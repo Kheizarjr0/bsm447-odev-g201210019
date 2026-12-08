@@ -1,1 +1,0 @@
-Mobil uygulama ödevi hazırlık 
