@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Karadeniz İl Rehberi",
+    "slug": "karadeniz-il-rehberi",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "com.mahirkezer.karadenizrehberi"
+    }
+  }
+}
