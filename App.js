@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -11,6 +11,7 @@ const Stack = createNativeStackNavigator();
 
 function ProvincesScreen({ navigation }) {
   const [provinces, setProvinces] = useState([]);
+  const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -33,12 +34,26 @@ function ProvincesScreen({ navigation }) {
   if (loading) return <ActivityIndicator style={styles.center} accessibilityLabel="İller yükleniyor" />;
   if (error) return <View style={styles.center}><Text>İller alınamadı. İnternet bağlantını kontrol et.</Text></View>;
 
+  const search = query.trim().toLocaleLowerCase('tr-TR');
+  const results = provinces.filter((il) => il.name.toLocaleLowerCase('tr-TR').includes(search));
+
   return (
     <FlatList
-      data={provinces}
+      data={results}
+      keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={
+        <TextInput
+          accessibilityLabel="İl ara"
+          placeholder="İl ara"
+          value={query}
+          onChangeText={setQuery}
+          autoCorrect={false}
+          style={styles.search}
+        />
+      }
       keyExtractor={(il) => String(il.id)}
       contentContainerStyle={styles.list}
-      ListEmptyComponent={<Text>Karadeniz il kaydı bulunamadı.</Text>}
+      ListEmptyComponent={<Text>{search ? 'Sonuç bulunamadı.' : 'Karadeniz il kaydı bulunamadı.'}</Text>}
       renderItem={({ item }) => (
         <Pressable
           accessibilityRole="button"
@@ -91,6 +106,7 @@ export default function App() {
 
 const styles = StyleSheet.create({
   list: { padding: 16, gap: 10 },
+  search: { padding: 12, borderWidth: 1, borderColor: '#8BADA2', borderRadius: 10 },
   row: { backgroundColor: 'white', borderRadius: 12, padding: 16, gap: 4 },
   title: { color: '#153B31', fontSize: 20, fontWeight: '700' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
