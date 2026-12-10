@@ -68,13 +68,51 @@ function ProvincesScreen({ navigation }) {
   );
 }
 
+function formatMeasure(value, unit) {
+  if (!Number.isFinite(value)) return 'Bilinmiyor';
+  return value.toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + ' ' + unit;
+}
+
+function yesNo(value) {
+  if (value == null) return 'Bilinmiyor';
+  return value ? 'Evet' : 'Hayır';
+}
+
 function DetailScreen({ route }) {
   const { province } = route.params;
+  const area = province.area?.value ?? province.area;
+  const altitude = province.altitude?.value ?? province.altitude;
+  const density = area > 0 && Number.isFinite(province.population) ? province.population / area : null;
+  const districts = [...(province.districts ?? [])].sort(
+    (a, b) => (b.population ?? -1) - (a.population ?? -1)
+  );
+
   return (
-    <View style={styles.list}>
-      <Text style={styles.title}>{province.name}</Text>
-      <Text>{province.region.tr}</Text>
-    </View>
+    <FlatList
+      contentContainerStyle={styles.list}
+      data={districts}
+      keyExtractor={(district) => String(district.id)}
+      ListHeaderComponent={
+        <View style={styles.row}>
+          <Text style={styles.title}>{province.name}</Text>
+          <Text>{province.region.tr}</Text>
+          <Text>Nüfus: {formatMeasure(province.population, 'kişi')}</Text>
+          <Text>Yüzölçümü: {formatMeasure(area, 'km²')}</Text>
+          <Text>Nüfus yoğunluğu: {formatMeasure(density, 'kişi/km²')}</Text>
+          <Text>Rakım: {formatMeasure(altitude, 'm')}</Text>
+          <Text>Denize kıyısı var mı? {yesNo(province.isCoastal)}</Text>
+          <Text>Büyükşehir mi? {yesNo(province.isMetropolitan)}</Text>
+          <Text style={styles.sectionTitle}>Nüfusa göre ilçeler</Text>
+        </View>
+      }
+      ListEmptyComponent={<Text>İlçe bilgisi bulunamadı.</Text>}
+      renderItem={({ item }) => (
+        <View style={styles.row}>
+          <Text>{item.name}</Text>
+          <Text>{formatMeasure(item.population, 'kişi')}</Text>
+        </View>
+      )}
+    />
   );
 }
 
@@ -109,5 +147,6 @@ const styles = StyleSheet.create({
   search: { padding: 12, borderWidth: 1, borderColor: '#8BADA2', borderRadius: 10 },
   row: { backgroundColor: 'white', borderRadius: 12, padding: 16, gap: 4 },
   title: { color: '#153B31', fontSize: 20, fontWeight: '700' },
+  sectionTitle: { marginTop: 12, fontSize: 17, fontWeight: '600' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 16 },
 });
