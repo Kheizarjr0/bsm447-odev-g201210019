@@ -1,13 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Button, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { fetchProvinces } from './provinces';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
+const SavedContext = createContext(null);
+const STORAGE_KEY = 'karadeniz-kaydedilen-iller';
 
 function ProvincesScreen({ navigation }) {
   const [provinces, setProvinces] = useState([]);
@@ -80,6 +83,8 @@ function yesNo(value) {
 
 function DetailScreen({ route }) {
   const { province } = route.params;
+  const { savedProvinces, ready, saving, toggleSaved } = useContext(SavedContext);
+  const saved = savedProvinces.some((il) => il.id === province.id);
   const area = province.area?.value ?? province.area;
   const altitude = province.altitude?.value ?? province.altitude;
   const density = area > 0 && Number.isFinite(province.population) ? province.population / area : null;
@@ -102,6 +107,12 @@ function DetailScreen({ route }) {
           <Text>Rakım: {formatMeasure(altitude, 'm')}</Text>
           <Text>Denize kıyısı var mı? {yesNo(province.isCoastal)}</Text>
           <Text>Büyükşehir mi? {yesNo(province.isMetropolitan)}</Text>
+          <Button
+            title={saved ? 'Kaydedilenlerden çıkar' : 'Kaydet'}
+            disabled={!ready || saving}
+            onPress={() => toggleSaved(province)}
+            color="#0A5B49"
+          />
           <Text style={styles.sectionTitle}>Nüfusa göre ilçeler</Text>
         </View>
       }
@@ -116,8 +127,35 @@ function DetailScreen({ route }) {
   );
 }
 
-function SavedScreen() {
-  return <View style={styles.center}><Text>Henüz kaydedilen il yok.</Text></View>;
+function SavedScreen({ navigation }) {
+  const { savedProvinces, ready, storageError, loadSaved } = useContext(SavedContext);
+  if (storageError) {
+    return (
+      <View style={styles.center}>
+        <Text>Kaydedilen iller okunamadı.</Text>
+        <Button title="Tekrar dene" onPress={loadSaved} />
+      </View>
+    );
+  }
+  if (!ready) return <ActivityIndicator style={styles.center} accessibilityLabel="Kayıtlar yükleniyor" />;
+  return (
+    <FlatList
+      data={savedProvinces}
+      contentContainerStyle={styles.list}
+      keyExtractor={(il) => String(il.id)}
+      ListEmptyComponent={<Text>Henüz kaydedilen il yok.</Text>}
+      renderItem={({ item }) => (
+        <Pressable
+          style={styles.row}
+          accessibilityRole="button"
+          onPress={() => navigation.navigate('Detay', { province: item })}
+        >
+          <Text style={styles.title}>{item.name}</Text>
+          <Text>{item.region.tr}</Text>
+        </Pressable>
+      )}
+    />
+  );
 }
 
 function Tabs() {
@@ -130,14 +168,59 @@ function Tabs() {
 }
 
 export default function App() {
+  const [savedProvinces, setSavedProvinces] = useState([]);
+  const [ready, setReady] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [storageError, setStorageError] = useState(false);
+  const writing = useRef(false);
+
+  async function loadSaved() {
+    setStorageError(false);
+    try {
+      const stored = await AsyncStorage.getItem(STORAGE_KEY);
+      const items = stored ? JSON.parse(stored) : [];
+      if (!Array.isArray(items) || items.some((il) => il?.id == null || typeof il.name !== 'string' || typeof il.region?.tr !== 'string')) {
+        throw new Error('Geçersiz il kaydı');
+      }
+      setSavedProvinces(items);
+      setReady(true);
+    } catch {
+      setStorageError(true);
+    }
+  }
+
+  useEffect(() => {
+    loadSaved();
+  }, []);
+
+  async function toggleSaved(province) {
+    if (!ready || writing.current) return;
+    writing.current = true;
+    setSaving(true);
+    const next = savedProvinces.some((il) => il.id === province.id)
+      ? savedProvinces.filter((il) => il.id !== province.id)
+      : [...savedProvinces, province];
+    try {
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      setSavedProvinces(next);
+    } catch {
+      Alert.alert('Kayıt güncellenemedi', 'Lütfen tekrar dene.');
+    } finally {
+      writing.current = false;
+      setSaving(false);
+    }
+  }
+
   return (
     <SafeAreaProvider>
-      <NavigationContainer>
-        <Stack.Navigator>
-          <Stack.Screen name="Ana" component={Tabs} options={{ headerShown: false }} />
-          <Stack.Screen name="Detay" component={DetailScreen} />
-        </Stack.Navigator>
-      </NavigationContainer>
+      <SavedContext.Provider value={{ savedProvinces, ready, saving, storageError, loadSaved, toggleSaved }}>
+        <NavigationContainer>
+          <Stack.Navigator>
+            <Stack.Screen name="Ana" component={Tabs} options={{ headerShown: false }} />
+            <Stack.Screen name="Detay" component={DetailScreen} />
+          </Stack.Navigator>
+        </NavigationContainer>
+      </SavedContext.Provider>
     </SafeAreaProvider>
   );
 }
