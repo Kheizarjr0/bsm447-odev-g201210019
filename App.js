@@ -17,6 +17,7 @@ function ProvincesScreen({ navigation }) {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     const request = new AbortController();
@@ -34,6 +35,18 @@ function ProvincesScreen({ navigation }) {
     return () => request.abort();
   }, []);
 
+  async function refresh() {
+    setRefreshing(true);
+    try {
+      const items = await fetchProvinces();
+      setProvinces(items);
+    } catch {
+      Alert.alert('Yenilenemedi', 'İnternet bağlantını kontrol et.');
+    } finally {
+      setRefreshing(false);
+    }
+  }
+
   if (loading) return <ActivityIndicator style={styles.center} accessibilityLabel="İller yükleniyor" />;
   if (error) return <View style={styles.center}><Text>İller alınamadı. İnternet bağlantını kontrol et.</Text></View>;
 
@@ -44,6 +57,8 @@ function ProvincesScreen({ navigation }) {
     <FlatList
       data={results}
       keyboardShouldPersistTaps="handled"
+      refreshing={refreshing}
+      onRefresh={refresh}
       ListHeaderComponent={
         <TextInput
           accessibilityLabel="İl ara"
