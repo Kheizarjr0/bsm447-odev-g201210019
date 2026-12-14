@@ -6,6 +6,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { fetchProvinces } from './provinces';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { FontAwesome5 } from '@expo/vector-icons';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -176,8 +177,20 @@ function SavedScreen({ navigation }) {
 function Tabs() {
   return (
     <Tab.Navigator screenOptions={{ tabBarActiveTintColor: '#0A5B49' }}>
-      <Tab.Screen name="Liste" component={ProvincesScreen} />
-      <Tab.Screen name="Kaydedilenler" component={SavedScreen} />
+      <Tab.Screen
+        name="Liste"
+        component={ProvincesScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => <FontAwesome5 name="list" color={color} size={size} />,
+        }}
+      />
+      <Tab.Screen
+        name="Kaydedilenler"
+        component={SavedScreen}
+        options={{
+          tabBarIcon: ({ color, size }) => <FontAwesome5 name="bookmark" color={color} size={size} />,
+        }}
+      />
     </Tab.Navigator>
   );
 }
