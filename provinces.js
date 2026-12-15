@@ -1,14 +1,10 @@
-const API = 'https://api.turkiyeapi.dev/v1/provinces';
+// Konu kartı K14 · varyant b: bütün iller bu adresten gelir, Karadeniz'i kodda süzeriz
+const API_URL = 'https://api.turkiyeapi.dev/v1/provinces';
+export const REGION = 'Karadeniz';
 
-export async function fetchProvinces(signal) {
-  const response = await fetch(API, { signal });
-  if (!response.ok) throw new Error('İller alınamadı.');
-
-  const { data } = await response.json();
-  if (!Array.isArray(data)) throw new Error('İl listesi okunamadı.');
-
-  return data.filter((il) => {
-    const bolge = il.region?.tr?.trim();
-    return bolge === 'Karadeniz' || bolge === 'Karadeniz Bölgesi';
-  });
+export async function fetchProvinces() {
+  const response = await fetch(API_URL); // 1) İsteği at
+  if (!response.ok) throw new Error('İller alınamadı'); // 2) Sunucu hata verdiyse dur
+  const json = await response.json(); // 3) Cevabı JSON'a çevir
+  return json.data.filter((il) => il.region.tr === REGION); // 4) Sadece bölgemizdeki iller
 }

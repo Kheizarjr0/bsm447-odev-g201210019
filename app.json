@@ -7,6 +7,9 @@
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.mahirkezer.karadenizrehberi"
-    }
+    },
+    "plugins": [
+      "expo-font"
+    ]
   }
 }
