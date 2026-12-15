@@ -10,8 +10,13 @@ BSM447 Mobil Uygulama Geliştirme · Dönem Ödevi · 2026–2027 Güz
 | **Ek kural** | 1 · Aşağı çekince yenileme |
 | **Kalıcı veri yöntemi** | AsyncStorage (`@react-native-async-storage/async-storage`) |
 | **Veri kaynağı** | https://api.turkiyeapi.dev/v1/provinces (uygulama çalışırken çekilir, `region.tr` ile Karadeniz süzülür) |
-| **APK** | https://expo.dev/accounts/kheizar/projects/karadeniz-il-rehberi/builds/1c973707-ec6e-47de-9807-6d1a8e772890 |
-| **Ekran kaydı (≤ 1 dk)** | https://youtube.com/shorts/TVhhC88_0dw |
+| **APK** | [APK’yı indir (Expo)](https://expo.dev/accounts/kheizar/projects/karadeniz-il-rehberi/builds/1c973707-ec6e-47de-9807-6d1a8e772890) |
+| **Ekran kaydı (≤ 1 dk)** | [Videoyu izle (YouTube)](https://youtube.com/shorts/TVhhC88_0dw) |
+
+## 📦 APK ve 🎬 ekran kaydı
+
+- **APK indirme bağlantısı:** [https://expo.dev/accounts/kheizar/projects/karadeniz-il-rehberi/builds/1c973707-ec6e-47de-9807-6d1a8e772890](https://expo.dev/accounts/kheizar/projects/karadeniz-il-rehberi/builds/1c973707-ec6e-47de-9807-6d1a8e772890)
+- **Ekran kaydı (üç ekran, 1 dakikadan kısa):** [https://youtube.com/shorts/TVhhC88_0dw](https://youtube.com/shorts/TVhhC88_0dw)
 
 ## Ekran görüntüleri
 
