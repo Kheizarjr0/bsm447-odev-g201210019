@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Karadeniz İl Rehberi",
+    "name": "Karadeniz Rehberi",
     "slug": "karadeniz-il-rehberi",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -10,6 +10,11 @@
     },
     "plugins": [
       "expo-font"
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "d9f84dfa-9371-477a-9d52-4057be8f3c9e"
+      }
+    }
   }
 }
